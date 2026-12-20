@@ -1,6 +1,17 @@
-@OrderTracker_HostAddress = http://localhost:5246
+@host = http://localhost:5246
 
-GET {{OrderTracker_HostAddress}}/weatherforecast/
-Accept: application/json
+### Create an order
+POST {{host}}/orders
 
-###
+### Get the order
+GET {{host}}/orders/ORD-0001
+
+### Poll its status and copy the ETag from the response
+GET {{host}}/orders/ORD-0001/status
+
+### Poll with a matching ETag to receive 304
+GET {{host}}/orders/ORD-0001/status
+If-None-Match: "0"
+
+### Advance the order
+POST {{host}}/orders/ORD-0001/advance

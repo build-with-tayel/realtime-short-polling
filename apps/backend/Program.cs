@@ -1,8 +1,8 @@
+using System.Text.Json.Serialization;
 using OrderTracker.Endpoints.Orders;
 using OrderTracker.Interfaces.Orders;
 using OrderTracker.OpenApi;
 using OrderTracker.Services.Orders;
-using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 

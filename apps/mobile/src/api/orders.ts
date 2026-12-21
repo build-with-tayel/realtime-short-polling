@@ -14,6 +14,7 @@ export async function createOrder(): Promise<Order> {
     method: 'POST',
     headers: {
       Accept: 'application/json',
+      'Content-Type': 'application/json',
     },
   });
 

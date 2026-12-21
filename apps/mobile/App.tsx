@@ -2,11 +2,12 @@ import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { createOrder } from './src/api/orders';
+import { createOrder, type Order } from './src/api/orders';
+import { OrderList } from './src/components/OrderList';
 import { config } from './src/config';
 
 export default function App() {
-  const [orderId, setOrderId] = useState<string>();
+  const [orders, setOrders] = useState<Order[]>([]);
   const [errorMessage, setErrorMessage] = useState<string>();
   const [isCreating, setIsCreating] = useState(false);
 
@@ -16,7 +17,7 @@ export default function App() {
 
     try {
       const order = await createOrder();
-      setOrderId(order.id);
+      setOrders((currentOrders) => [order, ...currentOrders]);
     } catch (error) {
       setErrorMessage(
         error instanceof Error ? error.message : 'Could not create an order.',
@@ -48,17 +49,13 @@ export default function App() {
         )}
       </Pressable>
 
-      {orderId ? (
-        <Text accessibilityLiveRegion="polite" style={styles.orderId}>
-          Created order: {orderId}
-        </Text>
-      ) : null}
-
       {errorMessage ? (
         <Text accessibilityLiveRegion="assertive" style={styles.error}>
           {errorMessage}
         </Text>
       ) : null}
+
+      <OrderList orders={orders} />
 
       <StatusBar style="auto" />
     </View>
@@ -70,8 +67,8 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#fff',
     alignItems: 'center',
-    justifyContent: 'center',
     padding: 24,
+    paddingTop: 72,
   },
   title: {
     fontSize: 24,
@@ -101,12 +98,6 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: '600',
-  },
-  orderId: {
-    color: '#166534',
-    fontSize: 16,
-    fontWeight: '600',
-    marginTop: 20,
   },
   error: {
     color: '#b91c1c',

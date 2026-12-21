@@ -14,12 +14,14 @@ public static class OrderEndpoints
             .WithTags("Orders");
 
         orders.MapPost("/", CreateOrder)
+            .AllowAnonymous()
             .WithName("CreateOrder")
             .WithSummary("Create an order")
             .WithDescription("Creates an order in the Placed state. Example response: { \"id\": \"ORD-0001\", \"status\": \"Placed\", \"version\": 0 }.")
             .Produces<Order>(StatusCodes.Status201Created);
 
         orders.MapGet("/{id}", GetOrder)
+            .AllowAnonymous()
             .WithName("GetOrder")
             .WithSummary("Get the current order")
             .WithDescription("Returns the current order snapshot. Example ID: ORD-0001.")
@@ -27,6 +29,7 @@ public static class OrderEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound);
 
         orders.MapPost("/{id}/advance", AdvanceOrder)
+            .AllowAnonymous()
             .WithName("AdvanceOrder")
             .WithSummary("Advance an order")
             .WithDescription("Moves the order to its next state and increments its version. Delivered orders remain Delivered. Example transition: Placed to Preparing.")
@@ -34,6 +37,7 @@ public static class OrderEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound);
 
         orders.MapGet("/{id}/status", GetOrderStatus)
+            .AllowAnonymous()
             .WithName("PollOrderStatus")
             .WithSummary("Poll an order status")
             .WithDescription("Returns status and an ETag. Send that ETag in If-None-Match; an unchanged order returns 304 with no body. Example response: { \"id\": \"ORD-0001\", \"status\": \"Placed\", \"version\": 0 }.")

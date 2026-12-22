@@ -1,0 +1,51 @@
+name: Infrastructure what-if
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - staging
+      - prod
+    paths:
+      - infra/**
+      - .github/workflows/infra-what-if.yml
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: infra-what-if-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    name: Preview ${{ github.base_ref }} infrastructure
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    environment: ${{ github.base_ref }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Sign in to Azure with OIDC
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Validate Bicep
+        run: |
+          az bicep build --file infra/main.bicep --outfile "$RUNNER_TEMP/main.json"
+          az bicep build-params \
+            --file "infra/${{ github.base_ref }}.bicepparam" \
+            --outfile "$RUNNER_TEMP/${{ github.base_ref }}.json"
+
+      - name: Preview subscription changes
+        run: |
+          az deployment sub what-if \
+            --name "pr-${{ github.event.pull_request.number }}-${{ github.base_ref }}" \
+            --location eastus2 \
+            --template-file infra/main.bicep \
+            --parameters "infra/${{ github.base_ref }}.bicepparam"

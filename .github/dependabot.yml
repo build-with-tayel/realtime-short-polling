@@ -1,0 +1,40 @@
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    target-branch: dev
+    labels:
+      - dependencies
+      - ci
+
+  - package-ecosystem: nuget
+    directory: /apps/backend
+    schedule:
+      interval: weekly
+      day: monday
+    target-branch: dev
+    labels:
+      - dependencies
+      - backend
+    groups:
+      dotnet-dependencies:
+        patterns:
+          - '*'
+
+  - package-ecosystem: npm
+    directory: /apps/mobile
+    schedule:
+      interval: weekly
+      day: monday
+    target-branch: dev
+    labels:
+      - dependencies
+      - mobile
+    groups:
+      mobile-dependencies:
+        patterns:
+          - '*'

@@ -56,4 +56,6 @@ Enable GitHub secret scanning and push protection in repository security setting
 | `deploy-dev.yml` | Deploy after a merge into `dev` |
 | `deploy-staging.yml` | Deploy after a promotion into `staging` |
 | `deploy-prod.yml` | Deploy after a promotion into `prod` |
-| `security.yml` | CodeQL and dependency scanning on changes and weekly |
+| `security.yml.disabled` | Paused CodeQL and dependency scanning; rename to `security.yml` to enable |
+
+Dependabot is also paused. Rename `.github/dependabot.yml.disabled` to `.github/dependabot.yml` to enable its weekly updates.

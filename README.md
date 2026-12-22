@@ -52,4 +52,6 @@ Recording flow:
 | `infra` | Bicep for isolated dev, staging, and production environments |
 | `.github` | Pull-request checks, security scans, and deployment workflows |
 
+The Bicep under `infra/` defines separate dev, staging, and production environments. Automatic environment deployments are currently disabled, while the infrastructure and reusable deployment workflow remain available for later use.
+
 This repository is the first implementation in the “Real-time from server to client” series. Later implementations keep the same order lifecycle while replacing short polling with a different communication technique.

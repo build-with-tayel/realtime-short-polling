@@ -1,15 +1,40 @@
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { createOrder, type Order } from './src/api/orders';
 import { OrderList } from './src/components/OrderList';
 import { config } from './src/config';
+import { useOrderPolling } from './src/hooks/useOrderPolling';
 
 export default function App() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [errorMessage, setErrorMessage] = useState<string>();
   const [isCreating, setIsCreating] = useState(false);
+
+  const handleOrderChanged = useCallback((changedOrder: Order) => {
+    setOrders((currentOrders) => {
+      const currentOrder = currentOrders.find((order) => order.id === changedOrder.id);
+
+      if (!currentOrder || currentOrder.version >= changedOrder.version) {
+        return currentOrders;
+      }
+
+      return currentOrders.map((order) =>
+        order.id === changedOrder.id ? changedOrder : order,
+      );
+    });
+  }, []);
+
+  const handlePollingError = useCallback((error: Error) => {
+    setErrorMessage(error.message);
+  }, []);
+
+  useOrderPolling({
+    orders,
+    onError: handlePollingError,
+    onOrderChanged: handleOrderChanged,
+  });
 
   async function handleCreateOrder() {
     setIsCreating(true);

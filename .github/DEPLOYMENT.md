@@ -10,6 +10,8 @@ The workflows use OpenID Connect (OIDC) instead of stored Azure credentials. Git
 
 ## Promotion path
 
+> Environment deployments are currently paused. The Bicep infrastructure and reusable deployment workflow remain available; rename the three `deploy-*.yml.disabled` files to end in `.yml` when deployment is required.
+
 | Pull request | Deployment after merge |
 |---|---|
 | Feature branch → `dev` | Development |
@@ -53,9 +55,9 @@ Enable GitHub secret scanning and push protection in repository security setting
 | `pr-quality.yml` | PR metadata, builds, tests, audits, and Bicep compilation |
 | `infra-what-if.yml` | Azure preview for infrastructure pull requests |
 | `reusable-deploy.yml` | Shared build, what-if, deploy, and smoke-test process |
-| `deploy-dev.yml` | Deploy after a merge into `dev` |
-| `deploy-staging.yml` | Deploy after a promotion into `staging` |
-| `deploy-prod.yml` | Deploy after a promotion into `prod` |
+| `deploy-dev.yml.disabled` | Paused deployment after a merge into `dev` |
+| `deploy-staging.yml.disabled` | Paused deployment after a promotion into `staging` |
+| `deploy-prod.yml.disabled` | Paused deployment after a promotion into `prod` |
 | `security.yml.disabled` | Paused CodeQL and dependency scanning; rename to `security.yml` to enable |
 
 Dependabot is also paused. Rename `.github/dependabot.yml.disabled` to `.github/dependabot.yml` to enable its weekly updates.

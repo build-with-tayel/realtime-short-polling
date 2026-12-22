@@ -13,14 +13,16 @@ The first status response includes an `ETag` representing the order version. Lat
 - A delivered order is complete, so the mobile app stops polling it.
 
 ## Request flow
-<img width="2041" height="1959" alt="image" src="https://github.com/user-attachments/assets/5d31e135-1995-4491-95bb-8934446d56d3" />
+<img width="2477" height="1614" alt="image" src="https://github.com/user-attachments/assets/1beeb6c3-61f7-4af6-9dbf-efaf26cd0d75" />
 
 
 The API also exposes an advance endpoint so the demo can simulate work happening on the server. The mobile app does not receive a pushed event; it learns about the change on its next poll.
 
 ## Video recording
+<img width="800" height="475" alt="ceb692d6-e4e7-42b8-ae18-afba73e48a8e" src="https://github.com/user-attachments/assets/59bfaae3-c0a6-4bde-b477-0fd4872011ed" />
 
-[Prepare three views before recording]
+
+
 
 ```bash
 # Terminal 1: backend

@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 
 import { createOrder, type Order } from './src/api/orders';
 import { OrderList } from './src/components/OrderList';
+import { PollStats } from './src/components/PollStats';
 import { config } from './src/config';
 import { useOrderPolling } from './src/hooks/useOrderPolling';
 
@@ -30,7 +31,7 @@ export default function App() {
     setErrorMessage(error.message);
   }, []);
 
-  useOrderPolling({
+  const pollStatistics = useOrderPolling({
     orders,
     onError: handlePollingError,
     onOrderChanged: handleOrderChanged,
@@ -79,6 +80,8 @@ export default function App() {
           {errorMessage}
         </Text>
       ) : null}
+
+      <PollStats statistics={pollStatistics} />
 
       <OrderList orders={orders} />
 

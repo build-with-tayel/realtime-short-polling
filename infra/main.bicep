@@ -24,6 +24,12 @@ param locationCode string
 @description('Optional tags to add alongside the required workload tags.')
 param additionalTags object = {}
 
+@description('App Service plan SKU. B1 is the cheapest tier used here that supports Always On.')
+param appServicePlanSkuName string = 'B1'
+
+@description('Linux App Service runtime stack for the backend API.')
+param linuxFxVersion string = 'DOTNETCORE|11.0'
+
 var resourceNamePrefix = '${applicationName}-${environmentName}-${locationCode}'
 var resourceGroupName = 'rg-${resourceNamePrefix}'
 var requiredTags = {
@@ -34,15 +40,43 @@ var requiredTags = {
 }
 var tags = union(additionalTags, requiredTags)
 
-// Resource group boundary for the complete short-polling staging environment.
-resource stagingResourceGroup 'Microsoft.Resources/resourceGroups@2025-04-01' = {
+// Resource group boundary for one isolated short-polling environment.
+resource environmentResourceGroup 'Microsoft.Resources/resourceGroups@2025-04-01' = {
   name: resourceGroupName
   location: location
   tags: tags
 }
 
-output resourceGroupName string = stagingResourceGroup.name
-output resourceGroupId string = stagingResourceGroup.id
+module observability 'modules/observability.bicep' = {
+  name: 'observability'
+  scope: environmentResourceGroup
+  params: {
+    location: location
+    resourceNamePrefix: resourceNamePrefix
+    tags: tags
+  }
+}
+
+module appService 'modules/app-service.bicep' = {
+  name: 'app-service'
+  scope: environmentResourceGroup
+  params: {
+    applicationInsightsConnectionString: observability.outputs.applicationInsightsConnectionString
+    environmentName: environmentName
+    linuxFxVersion: linuxFxVersion
+    location: location
+    resourceNamePrefix: resourceNamePrefix
+    skuName: appServicePlanSkuName
+    tags: tags
+    webAppName: 'app-${resourceNamePrefix}-${uniqueString(subscription().id, environmentName)}'
+  }
+}
+
+output resourceGroupName string = environmentResourceGroup.name
+output resourceGroupId string = environmentResourceGroup.id
 output resourceNamePrefix string = resourceNamePrefix
 output location string = location
 output tags object = tags
+output appServiceName string = appService.outputs.appServiceName
+output appServiceUrl string = appService.outputs.appServiceUrl
+output applicationInsightsName string = observability.outputs.applicationInsightsName

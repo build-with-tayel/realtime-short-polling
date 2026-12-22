@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { pollOrderStatus, type Order } from '../api/orders';
 
@@ -10,12 +10,25 @@ type UseOrderPollingOptions = {
   onOrderChanged: (order: Order) => void;
 };
 
+export type PollStatistics = {
+  changed: number;
+  sent: number;
+  unchanged: number;
+};
+
+const initialStatistics: PollStatistics = {
+  changed: 0,
+  sent: 0,
+  unchanged: 0,
+};
+
 export function useOrderPolling({
   orders,
   onError,
   onOrderChanged,
 }: UseOrderPollingOptions) {
   const etags = useRef(new Map<string, string>());
+  const [statistics, setStatistics] = useState(initialStatistics);
 
   useEffect(() => {
     const activeOrders = orders.filter((order) => order.status !== 'Delivered');
@@ -36,6 +49,11 @@ export function useOrderPolling({
 
       await Promise.all(
         activeOrders.map(async (order) => {
+          setStatistics((current) => ({
+            ...current,
+            sent: current.sent + 1,
+          }));
+
           try {
             const result = await pollOrderStatus(
               order.id,
@@ -48,7 +66,16 @@ export function useOrderPolling({
             }
 
             if (result.kind === 'updated') {
+              setStatistics((current) => ({
+                ...current,
+                changed: current.changed + 1,
+              }));
               onOrderChanged(result.order);
+            } else {
+              setStatistics((current) => ({
+                ...current,
+                unchanged: current.unchanged + 1,
+              }));
             }
           } catch (error) {
             if (!controller.signal.aborted) {
@@ -71,4 +98,6 @@ export function useOrderPolling({
       controller.abort();
     };
   }, [onError, onOrderChanged, orders]);
+
+  return statistics;
 }

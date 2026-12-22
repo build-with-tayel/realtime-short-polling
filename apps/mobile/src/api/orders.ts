@@ -54,9 +54,14 @@ export async function pollOrderStatus(
     );
   }
 
+  const order = await response.json() as Order;
+
   return {
     kind: 'updated',
-    etag: responseEtag,
-    order: await response.json() as Order,
+    // Some React Native transports do not expose ETag even when the server
+    // sends it. The API's strong ETag is the quoted order version, so derive
+    // the same value to keep conditional polling working.
+    etag: responseEtag ?? `"${order.version}"`,
+    order,
   };
 }

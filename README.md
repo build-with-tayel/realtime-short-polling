@@ -12,9 +12,9 @@ The first status response includes an `ETag` representing the order version. Lat
 - An unchanged order returns `304 Not Modified` with no response body.
 - A delivered order is complete, so the mobile app stops polling it.
 
-## Request flow
-<img width="2477" height="1614" alt="image" src="https://github.com/user-attachments/assets/1beeb6c3-61f7-4af6-9dbf-efaf26cd0d75" />
 
+## Request flow
+<img width="2504" height="1597" alt="image" src="https://github.com/user-attachments/assets/5fbcc4b5-ebfb-4b65-8f04-ef49e1933401" />
 
 The API also exposes an advance endpoint so the demo can simulate work happening on the server. The mobile app does not receive a pushed event; it learns about the change on its next poll.
 

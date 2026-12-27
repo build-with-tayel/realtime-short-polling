@@ -2,9 +2,24 @@
 
 This educational demo tracks an order through `Placed → Preparing → OnTheWay → Delivered`. It shows the simplest way for a client to discover server-side changes: ask for the latest status on a fixed schedule.
 
+## Real-time series
+
+Follow the same order-tracking demo across eight techniques.
+
+- **01 · Short polling (current)**
+- [02 · Long polling](https://github.com/build-with-tayel/realtime-long-polling/blob/dev/README.md)
+- [03 · Server-Sent Events](https://github.com/build-with-tayel/realtime-sse/blob/dev/README.md)
+- [04 · WebSockets](https://github.com/build-with-tayel/realtime-websockets/blob/dev/README.md)
+- [05 · SignalR](https://github.com/build-with-tayel/realtime-signalr/blob/dev/README.md)
+- [06 · Azure Web PubSub](https://github.com/build-with-tayel/realtime-managed-pubsub/blob/dev/README.md)
+- [07 · gRPC streaming](https://github.com/build-with-tayel/realtime-gRPC/blob/dev/README.md)
+- [08 · WebTransport](https://github.com/build-with-tayel/realtime-web-transport/blob/dev/README.md)
+
 ## What is short polling?
 
-Short polling means the client sends a normal HTTP request every few seconds, whether or not the server has new data. In this demo, the Expo mobile app polls each active order every two seconds.
+Short polling is a client-server communication pattern where the client sends periodic HTTP requests at a fixed interval to check for new data. The server responds with the current data or an unchanged response as soon as it processes the request. HTTP connections can be reused between polls.
+
+In this demo, the Expo mobile app polls each active order every two seconds.
 
 The first status response includes an `ETag` representing the order version. Later requests send that value in `If-None-Match`:
 
@@ -102,16 +117,49 @@ Recording flow:
 
 ## Trade-offs
 
-| Benefit or cost | What it means in this demo |
-|---|---|
-| Simple and portable | The client uses ordinary HTTP and works without a persistent connection or special server protocol. |
-| Predictable latency | With a two-second interval, an update appears within two seconds and waits about one second on average. |
-| Repeated work | One active order sends 30 requests per minute even when nothing changes. Waiting 20 seconds produces about 10 polls. |
-| Scale multiplies quickly | 1,000 active clients polling one order every two seconds create about 500 requests per second. |
-| ETags reduce payload waste | An unchanged order returns `304` with no JSON body, but the request, headers, network trip, and server processing still happen. |
-| Easy cleanup | Polling stops when an order reaches `Delivered` or when the screen unmounts, avoiding unnecessary requests. |
+### Pros
 
-Watch the counters during the demo. A high **No change** value compared with **Changed** shows the central short-polling trade-off: broad compatibility and simple code in exchange for requests that frequently discover nothing new.
+| Advantage | What it means |
+|---|---|
+| Simple to implement | Uses standard HTTP requests and requires minimal client and server logic. No dedicated streaming protocol or connection registry is required. |
+| Stateless communication | Each poll is independent. Ordinary load balancers, HTTP caching and serverless hosting can handle the requests. A multi-instance application still needs shared order state. |
+| Broad compatibility | Ordinary HTTP works across browsers, mobile applications, firewalls and HTTP proxies. |
+| Easy error recovery | When a request fails, the client can retry on the next polling interval. Production clients can use backoff to avoid repeated requests during outages. |
+| Predictable update frequency | The interval controls how often the client checks for changes, allowing the application to balance freshness and request volume. |
+| Easy cleanup | The demo stops polling when an order is Delivered or when the screen unmounts. |
+
+### Cons
+
+| Disadvantage | What it means |
+|---|---|
+| Unnecessary requests and server load | Every active order is polled even when its state is unchanged. The API still processes requests that discover no new data. |
+| Delayed updates | A change is discovered on the next successful poll. A five-second interval introduces up to five seconds of scheduled waiting, plus network and processing time. |
+| Bandwidth overhead | Conditional requests can return `304 Not Modified` without a JSON body. Request and response headers still travel across the network, and establishing connections when needed adds overhead. |
+| Scalability at high concurrency | Request volume grows with the number of active orders and the polling frequency. Thousands of clients can consume substantial API capacity even during idle periods. |
+| Mobile battery consumption | Frequent network requests can wake the device's radio and network stack repeatedly, increasing energy usage. Actual consumption depends on the device, network and workload. |
+
+### Latency versus request volume
+
+With timely responses and regularly scheduled polls, an independently timed update waits between zero and one polling interval before the next check. The demo's two-second interval gives an average scheduled wait of about one second, excluding network and processing time. Slow requests can extend the delay; the app skips overlapping polling cycles.
+
+| Polling interval | Requests per minute per active order | Requests per second for 1,000 clients tracking one order each | Average scheduled detection wait |
+|---|---:|---:|---:|
+| 5 seconds | 12 | 200 | 2.5 seconds |
+| 2 seconds (this demo) | 30 | 500 | 1 second |
+| 1 second | 60 | 1,000 | 0.5 seconds |
+
+These are illustrative estimates for uninterrupted polling. Request rate is inversely proportional to the interval. Halving the interval from two seconds to one second doubles the request rate.
+
+Watch the counters during the demo. A high **No change** value compared with **Changed** shows how frequently the client checks for updates that have yet to occur.
+
+### When to use short polling
+
+- Background job completion and status checks.
+- Simple dashboards with low-frequency updates.
+- Prototypes and applications with modest concurrent traffic.
+- Applications where a few seconds of update delay are acceptable and ordinary HTTP compatibility is important.
+
+For frequent or latency-sensitive updates, consider [long polling](https://github.com/build-with-tayel/realtime-long-polling/blob/dev/README.md), [Server-Sent Events](https://github.com/build-with-tayel/realtime-sse/blob/dev/README.md) or [WebSockets](https://github.com/build-with-tayel/realtime-websockets/blob/dev/README.md).
 
 ## Repository structure
 
